@@ -1,0 +1,9 @@
+---
+# Default variables for node_exporter role
+# Override in inventory/group_vars/all.yml or host_vars/<hostname>.yml
+
+node_exporter_version: "1.8.2"
+node_exporter_port: 9100
+node_exporter_user: node_exporter
+node_exporter_install_path: /usr/local/bin
+node_exporter_tmp_path: /tmp/node_exporter

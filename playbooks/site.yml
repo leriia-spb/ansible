@@ -1,0 +1,26 @@
+---
+- name: Common setup on all hosts
+  hosts: all
+  become: yes
+  roles:
+    - common
+
+- name: Install node_exporter on all monitored hosts
+  hosts: monitoring
+  become: yes
+  roles:
+    - node_exporter
+
+- name: Install Prometheus
+  hosts: prometheus
+  become: yes
+  roles:
+    - prometheus
+
+- name: Install Grafana
+  hosts: grafana
+  become: yes
+  vars_files:
+    - ../inventory/group_vars/vault.yml
+  roles:
+    - grafana

@@ -1,0 +1,79 @@
+---
+- name: Install deps
+  apt:
+    name:
+      - apt-transport-https
+      - software-properties-common
+      - gnupg2
+    update_cache: yes
+  timeout: 120
+
+- name: Download Grafana .deb package
+  get_url:
+    url: "https://dl.grafana.com/oss/release/grafana_{{ grafana_version }}_amd64.deb"
+    dest: "/tmp/grafana_{{ grafana_version }}_amd64.deb"
+    mode: '0644'
+  register: download_result
+  until: download_result is success
+  retries: 3
+  delay: 10
+
+- name: Install Grafana from .deb
+  apt:
+    deb: "/tmp/grafana_{{ grafana_version }}_amd64.deb"
+  timeout: 120
+
+- name: Remove downloaded .deb
+  file:
+    path: "/tmp/grafana_{{ grafana_version }}_amd64.deb"
+    state: absent
+
+- name: Provisioning dirs
+  file:
+    path: "{{ item }}"
+    state: directory
+    owner: grafana
+    group: grafana
+    mode: '0755'
+  loop:
+    - "{{ grafana_provisioning_path }}/datasources"
+    - "{{ grafana_provisioning_path }}/dashboards"
+    - "{{ grafana_dashboard_path }}"
+
+- name: Datasource (Prometheus)
+  template:
+    src: datasource.yml.j2
+    dest: "{{ grafana_provisioning_path }}/datasources/prometheus.yml"
+    owner: grafana
+    group: grafana
+    mode: '0644'
+
+- name: Dashboard provider
+  template:
+    src: dashboard-provider.yml.j2
+    dest: "{{ grafana_provisioning_path }}/dashboards/default.yml"
+    owner: grafana
+    group: grafana
+    mode: '0644'
+
+- name: Copy dashboard JSON
+  copy:
+    src: node-exporter.json
+    dest: "{{ grafana_dashboard_path }}/node-exporter.json"
+    owner: grafana
+    group: grafana
+    mode: '0644'
+
+- name: Set admin password
+  lineinfile:
+    path: "{{ grafana_config_path }}/grafana.ini"
+    regexp: '^;?admin_password'
+    line: "admin_password = {{ grafana_admin_password }}"
+  notify: restart grafana
+
+- name: Enable & restart Grafana
+  systemd:
+    name: grafana-server
+    enabled: yes
+    state: restarted
+    daemon_reload: yes

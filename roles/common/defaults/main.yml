@@ -1,0 +1,14 @@
+---
+# Default variables for common role
+# Override in inventory/group_vars/all.yml or host_vars/<hostname>.yml
+
+common_timezone: Europe/Moscow
+common_packages:
+  - curl
+  - wget
+  - git
+  - htop
+  - net-tools
+  - vim
+  - jq
+  - tree

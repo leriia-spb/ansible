@@ -1,0 +1,22 @@
+---
+# Общие переменные для всех хостов
+# Переопределяются в host_vars/<hostname>.yml при необходимости
+
+# Версии компонентов
+node_exporter_version: "1.8.2"
+prometheus_version: "2.54.1"
+grafana_version: "13.1.0"
+
+# Порты
+node_exporter_port: 9100
+prometheus_port: 9090
+grafana_port: 3000
+
+# Учётные записи
+node_exporter_user: node_exporter
+prometheus_user: prometheus
+
+# Пути
+prometheus_config_path: /etc/prometheus
+prometheus_data_path: /var/lib/prometheus
+grafana_dashboard_path: /var/lib/grafana/dashboards

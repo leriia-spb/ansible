@@ -1,0 +1,34 @@
+---
+- name: Update apt cache
+  apt:
+    update_cache: yes
+    cache_valid_time: 3600
+  timeout: 120
+
+- name: Install common utilities
+  apt:
+    name: "{{ common_packages }}"
+    state: present
+  timeout: 120
+
+- name: Set timezone
+  timezone:
+    name: "{{ common_timezone }}"
+
+- name: Disable ufw (for internal network)
+  ufw:
+    state: disabled
+  ignore_errors: yes
+
+- name: Configure SSH client timeout
+  lineinfile:
+    path: /etc/ssh/ssh_config
+    regexp: '^#?ServerAliveInterval'
+    line: 'ServerAliveInterval 30'
+    create: yes
+
+- name: Ensure systemd-timesyncd is running
+  systemd:
+    name: systemd-timesyncd
+    enabled: yes
+    state: started

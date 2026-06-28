@@ -1,0 +1,14 @@
+[Unit]
+Description=Prometheus
+After=network.target
+
+[Service]
+User={{ prometheus_user }}
+ExecStart=/usr/local/bin/prometheus \
+  --config.file={{ prometheus_config_path }}/prometheus.yml \
+  --storage.tsdb.path={{ prometheus_data_path }}/ \
+  --web.listen-address=:{{ prometheus_port }}
+Restart=always
+
+[Install]
+WantedBy=multi-user.target
