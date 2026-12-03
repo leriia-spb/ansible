@@ -5,17 +5,17 @@
 ## Структура проекта
 
 ```
-ansible-monitoring/
+ansible/
 ├── ansible.cfg                    # Конфигурация Ansible
 ├── inventory/
 │   ├── hosts.yml                  # Инвентарь: группы хостов
 │   ├── group_vars/
 │   │   ├── all.yml                # Общие переменные (версии, порты, пути)
-│   │   └── vault.yml              # Зашифрованные секреты (Ansible Vault)
+│   │   └── vault.yml              # Зашифрованные секреты (Ansible Vault), не в репозитории
 │   └── host_vars/
-│       ├── deploy.yml             # Переменные хоста deploy
-│       ├── worker-1.yml           # Переменные хоста worker-1
-│       └── worker-2.yml           # Переменные хоста worker-2
+│       ├── deploy.yml             # Адрес хоста deploy, не в репозитории
+│       ├── worker-1.yml           # Адрес хоста worker-1, не в репозитории
+│       └── worker-2.yml           # Адрес хоста worker-2, не в репозитории
 ├── playbooks/
 │   └── site.yml                   # Главный playbook
 └── roles/
@@ -57,7 +57,14 @@ ansible-monitoring/
 
 ### 1. Настройка инвентаря
 
-Отредактируйте файлы в `inventory/host_vars/` для указания IP-адресов хостов:
+Файлы `inventory/host_vars/*.yml` не входят в репозиторий (они в `.gitignore`), создайте по одному на каждый хост из `inventory/hosts.yml`:
+
+```yaml
+# inventory/host_vars/deploy.yml
+ansible_host: 10.0.0.10
+```
+
+Такие же файлы нужны для `worker-1` и `worker-2`: по этим адресам Prometheus собирает метрики `node_exporter`, а Grafana подключается к `deploy`.
 
 ### 2. Настройка секретов
 
